@@ -1,0 +1,12 @@
+{
+  "name": "申し送りノート",
+  "short_name": "申し送り",
+  "name": "\u7533\u3057\u9001\u308a\u30ce\u30fc\u30c8\uff08Discord\u9023\u643a\uff09",
+  "short_name": "\u7533\u3057\u9001\u308aDiscord",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eee5ce",
+  "theme_color": "#14506b",
+  "icons": [{"src": "./apple-touch-icon.png", "sizes": "540x540", "type": "image/png"}]
+}
