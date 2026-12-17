@@ -73,7 +73,7 @@ header{background:linear-gradient(90deg,#f4ecd9 0,#f4ecd9 45%,#f4ecd900 82%),url
 <div class="top"><p id="result" class="muted" aria-live="polite"></p><span class="small muted">期限 / 予定日が近い順 · 日付なしは最後</span></div>
 <section id="list" class="list" aria-label="申し送り一覧"></section>
 </div>
-<section class="backup"><div class="toolbar"><button id="import-shift">勤務表を読み込み</button><input id="shift-file" type="file" accept="application/json,.json" hidden><button id="export">全部申し送りを保存（バックアップ）</button><button id="import">AI要約取り込み</button><input id="file" type="file" accept="application/json,.json" hidden></div><p class="muted">このブラウザに自動保存します。端末間の受け渡しは iCloud Drive の「申し送りアプリ」フォルダで行ってください。</p><div class="actions"><button id="wipe-photos">取り込んだ写真をまとめて消す</button></div><details><summary>データの全入れ替え・削除</summary><div class="actions"><button id="restore">バックアップから全部戻す（置き換え）</button><button id="wipe">全部消す</button></div></details><footer>ブラウザのデータ削除に備え、定期的に書き出してください。</footer></section>
+<section class="backup"><div class="toolbar"><button id="import-shift">勤務表を読み込み</button><input id="shift-file" type="file" accept="application/json,.json" hidden><button id="export">全部申し送りを保存（バックアップ）</button><button id="import">AI要約取り込み</button><input id="file" type="file" accept="application/json,.json" hidden></div><p class="muted">このブラウザに自動保存します。AI要約は Googleドライブ「マイドライブ › 申し送り」に保存し、できた要約は「申し送り › 要約済み」から「AI要約取り込み」で読み込みます。</p><div class="actions"><button id="wipe-photos">取り込んだ写真をまとめて消す</button></div><details><summary>データの全入れ替え・削除</summary><div class="actions"><button id="restore">バックアップから全部戻す（置き換え）</button><button id="wipe">全部消す</button></div></details><footer>ブラウザのデータ削除に備え、定期的に書き出してください。</footer></section>
 </main>
 <dialog id="detail" aria-labelledby="detail-title"></dialog>
 <dialog id="editor" aria-labelledby="editor-title"><div class="dialog-top"><h2 id="editor-title">新規登録</h2><button type="button" data-close="editor" aria-label="入力画面を閉じる">閉じる</button></div>
@@ -244,7 +244,7 @@ async function exportItems(pendingOnly){
  if(pendingOnly&&!rows.length){notice('要約待ちはありません');return;}
  const blob=new Blob([JSON.stringify({version:1,items:rows},null,2)],{type:'application/json'});
  const name=`申し送り_${pendingOnly?'要約待ち':'全部'}_${today()}.json`;
- const message=pendingOnly?'iCloud Drive の『申し送りアプリ』フォルダに保存して、クロに『申し送りの写真を要約して』と頼んでください':'JSONを書き出しました。保存先を確認してください。';
+ const message=pendingOnly?'「ファイルに保存」→ Googleドライブ『マイドライブ › 申し送り』に保存して、クーに『申し送りを要約して』と頼んでください':'JSONを書き出しました。保存先を確認してください。';
  if(pendingOnly)notice(message);
  try{
   const file=new File([blob],name,{type:'application/json'});
@@ -321,7 +321,7 @@ $('cam-pick').onclick=()=>$('cam-file').click();
 $('cam-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const bmp=await createImageBitmap(f);if(!$('camera').open){shotData=null;$('camera').showModal();}showShot(toJpeg(bmp,bmp.width,bmp.height));}catch(err){camMsg('この写真は読み込めませんでした。');}};
 $('cam-retake').onclick=()=>{$('camera').close();openCam();};
 $('cam-type').innerHTML='<option value="">おまかせ（クロが決める）</option>'+TYPES.map(t=>`<option>${t}</option>`).join('');
-$('cam-save').onclick=async()=>{const author='（写真から）';if(!shotData)return;const type=$('cam-type').value;const rec={id:items.reduce((m,r)=>Math.max(m,r.id),199999)+1,date:today(),author,type:type||'連絡事項',title:'【写真・要約待ち】',content:'（写真を撮りました。クロが読み取って、タイトルと内容を入れます）',due:'',status:'未対応',reference:'',completed:'',notes:[],photo:shotData,pending:true};if(await commit([...items,rec])){$('camera').close();setView('list');switchTab('active');openDetail(rec.id);notice('写真を入れました。クロに「申し送りの写真を要約して」と頼んでください（「AI要約」で渡します）。');}};
+$('cam-save').onclick=async()=>{const author='（写真から）';if(!shotData)return;const type=$('cam-type').value;const rec={id:items.reduce((m,r)=>Math.max(m,r.id),199999)+1,date:today(),author,type:type||'連絡事項',title:'【写真・要約待ち】',content:'（写真を撮りました。クロが読み取って、タイトルと内容を入れます）',due:'',status:'未対応',reference:'',completed:'',notes:[],photo:shotData,pending:true};if(await commit([...items,rec])){$('camera').close();setView('list');switchTab('active');openDetail(rec.id);notice('写真を入れました。「AI要約」で Googleドライブ「申し送り」に保存し、クーに「申し送りを要約して」と頼んでください。');}};
 // 小さな自己検証。保存データには触れません。
 console.assert(validDate('2028-02-29')&&!validDate('2026-02-29'),'日付の検証');
 console.assert(validate({version:1,items:seed()}).length===0,'初期データは空');
